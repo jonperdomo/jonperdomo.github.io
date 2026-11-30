@@ -17,7 +17,7 @@ function Publications() {
         
         <div className="section-intro">
           <p>
-            My research focuses on developing computational methods for analyzing human genomic variation, with particular emphasis on structural variants and copy number analysis. These publications demonstrate rigorous methodology development and application to important biological questions.
+            My research focuses on method development, spanning quality control (QC) and structural variant detection (SV) in long-read sequencing data, cancer genomics, and biomedical imaging.
           </p>
         </div>
 
