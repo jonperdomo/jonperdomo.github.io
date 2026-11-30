@@ -17,30 +17,23 @@
 
 ### Deploying
 - Stay on the `react-format` branch
-- Run the build command (see WSL section below if on Windows with WSL)
-- Then run `npm run deploy`
+- Run `npm run deploy` (see WSL section below if on Windows with WSL)
 - Wait ~10 minutes and the `main` branch and website will be updated with the new changes
 
 ### WSL Deployment (Windows Subsystem for Linux)
 
-If you're on Windows using WSL, npm scripts may fail with "UNC paths not supported" errors. Use these commands instead:
+If you're on Windows using WSL and encounter permission errors, run this command before deploying:
 
-**Development:**
 ```bash
-CI=false SKIP_PREFLIGHT_CHECK=true node node_modules/react-scripts/bin/react-scripts.js start
+chmod +x node_modules/.bin/*
 ```
 
-**Build:**
+Then deploy normally with:
 ```bash
-CI=false SKIP_PREFLIGHT_CHECK=true node node_modules/react-scripts/bin/react-scripts.js build
+npm run deploy
 ```
 
-**Deploy:**
-```bash
-CI=false SKIP_PREFLIGHT_CHECK=true npx gh-pages -b main -d build
-```
-
-Alternatively, modify `package.json` scripts to use these commands directly for easier deployment.
+This fixes the execute permissions for npm binaries in the node_modules directory.
 
 ### Website Sections
 
