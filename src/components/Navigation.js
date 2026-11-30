@@ -1,0 +1,37 @@
+import React from 'react';
+
+function Navigation({ activeSection, onNavigate, logo }) {
+  const navItems = [
+    { id: 'home', label: 'Home' },
+    { id: 'bioinformatics', label: 'Bioinformatics' },
+    { id: 'grantwriting', label: 'Grant Writing' },
+    { id: 'teaching', label: 'Teaching' },
+    { id: 'publications', label: 'Publications' },
+    { id: 'contact', label: 'Contact' }
+  ];
+
+  return (
+    <nav className="Navigation">
+      <div className="nav-container">
+        <div className="nav-brand">
+          {logo && <img src={logo} alt="Jonathan Perdomo" className="nav-avatar" />}
+          <h1>Jonathan E. Perdomo, Ph.D.</h1>
+        </div>
+        <ul className="nav-items">
+          {navItems.map(item => (
+            <li key={item.id}>
+              <button
+                className={`nav-link ${activeSection === item.id ? 'active' : ''}`}
+                onClick={() => onNavigate(item.id)}
+              >
+                {item.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </nav>
+  );
+}
+
+export default Navigation;
