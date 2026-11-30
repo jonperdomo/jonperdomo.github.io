@@ -8,10 +8,10 @@ function Hero({ onNavigate }) {
           <div className="hero-text">
             <h2>Jonathan E. Perdomo, Ph.D.</h2>
             <p className="hero-tagline">
-              Computational Biologist | Genomic Variant Detection | Structural Variant Analysis
+              Computational Biologist | Structural Variant Detection | Cancer Transcriptomics
             </p>
             <p className="hero-bio">
-              Postdoctoral researcher at University of Pittsburgh specializing in structural variant detection and long-read sequencing analysis. PhD from Drexel University with NIH F31 fellowship funding. Experience with bioinformatics tool development, grant writing, and research mentorship.
+              Postdoctoral researcher at University of Pittsburgh specializing in structural variant detection, long-read sequencing analysis, and cancer transcriptomics. PhD from Drexel University with NIH F31 fellowship funding. Experience with bioinformatics tool development, grant writing, and research mentorship.
             </p>
 
             <div className="hero-awards">

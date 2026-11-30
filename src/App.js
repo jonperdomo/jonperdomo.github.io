@@ -3,6 +3,7 @@ import logo from './main.jpg';
 import './App.css';
 import Navigation from './components/Navigation';
 import Hero from './components/Hero';
+import Experience from './components/Experience';
 import Bioinformatics from './components/Bioinformatics';
 import GrantWriting from './components/GrantWriting';
 import Teaching from './components/Teaching';
@@ -16,6 +17,8 @@ function App() {
     switch (activeSection) {
       case 'home':
         return <Hero onNavigate={setActiveSection} />;
+      case 'experience':
+        return <Experience />;
       case 'bioinformatics':
         return <Bioinformatics />;
       case 'grantwriting':

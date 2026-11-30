@@ -1,14 +1,26 @@
 export const bioinformaticsProjects = [
   {
+    id: 'arpa-h-poseidon',
+    title: 'ARPA-H POSEIDON: Cancer Detection via Urine Transcriptomics',
+    description: 'Lead transcriptomics analysis for multi-institutional ARPA-H POSEIDON program developing an at-home urine test to detect 30+ Stage I solid tumors.',
+    technologies: ['R', 'Python', 'Snakemake', 'RNA-seq', 'Machine Learning'],
+    highlights: [
+      'Multi-institutional collaboration (Pitt, Carnegie Mellon, Ginkgo Bioworks)'
+    ],
+    links: {
+      website: 'https://arpa-h.gov/explore-funding/programs/poseidon'
+    }
+  },
+  {
     id: 'contextsv',
     title: 'ContextSV: Structural Variant Detection with Genomic Context',
-    description: 'An SV caller integrating copy number evidence and gnomAD with a trained machine learning classifier to improve sensitivity for disease-relevant variants missed by standard tools.',
+    description: 'A structural variant (SV) caller integrating alignment evidence with copy-number predictions from coverage and ancestry-specific SNV allele frequencies to detect large, potentially disease-relevant variants missed by standard tools.',
     technologies: ['C++', 'Python', 'Machine Learning', 'vcftools', 'samtools'],
     highlights: [
       'Published in NAR Genomics and Bioinformatics (2026)',
-      'Integrates CNV and ML classification for improved variant detection',
+      'Integrates alignment evidence with copy number predictions from coverage and ancestry-specific SNV allele frequency predictions',
       'Benchmarked on both real and simulated long-read whole-genome and paired tumor-normal reference datasets',
-      'Open-source: github.com/WGLab/ContextSV',
+      'Open-source',
       'NEBEC Young Scientist Award (2023)',
       'Invited speaker at NHGRI and NEBEC'
     ],
@@ -25,8 +37,7 @@ export const bioinformaticsProjects = [
     highlights: [
       'Published in Computational and Structural Biotechnology Journal (2025)',
       'Comprehensive QC metrics for long-read data',
-      'Compatible with PacBio and Oxford Nanopore',
-      'Open-source: github.com/WGLab/LongReadSum'
+      'Compatible with PacBio and Oxford Nanopore'
     ],
     links: {
       paper: 'https://doi.org/10.1016/j.csbj.2025.01.019',

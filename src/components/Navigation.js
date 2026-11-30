@@ -3,6 +3,7 @@ import React from 'react';
 function Navigation({ activeSection, onNavigate, logo }) {
   const navItems = [
     { id: 'home', label: 'Home' },
+    { id: 'experience', label: 'Experience' },
     { id: 'bioinformatics', label: 'Bioinformatics' },
     { id: 'grantwriting', label: 'Grant Writing' },
     { id: 'teaching', label: 'Teaching' },

@@ -9,7 +9,7 @@ function Bioinformatics() {
         
         <div className="section-intro">
           <p>
-            Computational approaches for structural variant detection, copy number analysis, and long-read sequencing interpretation. Previous industry experience at a biomedical imaging start-up company.
+            Expertise in structural variant (SV) detection and quality control in long-read sequencing data, cancer transcriptomics analysis, and reproducible bioinformatics pipeline development. Previous industry experience at a biomedical imaging start-up company.
           </p>
         </div>
 
@@ -44,6 +44,11 @@ function Bioinformatics() {
                     {project.links.paper && (
                       <a href={project.links.paper} target="_blank" rel="noopener noreferrer" className="project-link">
                         📄 Paper (DOI)
+                      </a>
+                    )}
+                    {project.links.website && (
+                      <a href={project.links.website} target="_blank" rel="noopener noreferrer" className="project-link">
+                        🔗 Program Website
                       </a>
                     )}
                     {project.links.github && (
