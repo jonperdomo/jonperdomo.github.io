@@ -231,6 +231,34 @@ section h4 {
 }
 
 @media (max-width: 768px) {
+  /* Mobile Navigation */
+  .nav-container {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .nav-brand {
+    width: 100%;
+  }
+
+  .nav-brand h1 {
+    font-size: 1.2rem;
+  }
+
+  .nav-items {
+    width: 100%;
+    flex-direction: column;
+    gap: 0.1rem;
+    flex-wrap: nowrap;
+  }
+
+  .nav-link {
+    display: block;
+    padding: 0.2rem 0;
+    font-size: 1.3rem;
+  }
+
   .hero-content {
     grid-template-columns: 1fr;
   }

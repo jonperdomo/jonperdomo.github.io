@@ -2,12 +2,12 @@ export const bioinformaticsProjects = [
   {
     id: 'contextsv',
     title: 'ContextSV: Structural Variant Detection with Genomic Context',
-    description: 'An SV caller integrating copy number evidence and gnomAD with a trained machine learning classifier to improve sensitivity for disease-relevant variants missed by standard tools. Benchmarked on somatic tumor-normal data.',
+    description: 'An SV caller integrating copy number evidence and gnomAD with a trained machine learning classifier to improve sensitivity for disease-relevant variants missed by standard tools.',
     technologies: ['C++', 'Python', 'Machine Learning', 'vcftools', 'samtools'],
     highlights: [
       'Published in NAR Genomics and Bioinformatics (2026)',
       'Integrates CNV and ML classification for improved variant detection',
-      'Benchmarked on somatic tumor data',
+      'Benchmarked on both real and simulated long-read whole-genome and paired tumor-normal reference datasets',
       'Open-source: github.com/WGLab/ContextSV',
       'NEBEC Young Scientist Award (2023)',
       'Invited speaker at NHGRI and NEBEC'
@@ -36,8 +36,8 @@ export const bioinformaticsProjects = [
   {
     id: 'long-read-survey',
     title: 'Survey of Long-Read Structural Variant Algorithms',
-    description: 'Co-authored comprehensive survey of algorithms for structural variant detection from long-read sequencing data. Benchmarks methods and provides guidance on technology and algorithm selection.',
-    technologies: ['Review', 'Benchmarking', 'Analysis'],
+    description: 'Co-authored comprehensive survey of algorithms for structural variant detection from long-read sequencing data. Provides guidance on technology and algorithm selection.',
+    technologies: ['Review', 'Analysis'],
     highlights: [
       'Published in Nature Methods (2023)',
       'Comprehensive algorithm comparison',

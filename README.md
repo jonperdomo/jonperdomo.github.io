@@ -12,28 +12,16 @@
 
 ### Updating
 - Switch to the `react-format` branch and make updates
-- Open terminal and run `npm start` to view the edited webpage in a browser
+- Run `npx react-scripts start` to view the edited webpage in a browser
 - Push to the branch when complete
 
 ### Deploying
 - Stay on the `react-format` branch
-- Run `npm run deploy` (see WSL section below if on Windows with WSL)
+- Run the build: `npx react-scripts build`
+- Then deploy: `npx gh-pages -b main -d build`
 - Wait ~10 minutes and the `main` branch and website will be updated with the new changes
 
-### WSL Deployment (Windows Subsystem for Linux)
-
-If you're on Windows using WSL and encounter permission errors, run this command before deploying:
-
-```bash
-chmod +x node_modules/.bin/*
-```
-
-Then deploy normally with:
-```bash
-npm run deploy
-```
-
-This fixes the execute permissions for npm binaries in the node_modules directory.
+**Note:** Use `npx` commands instead of `npm run deploy` on WSL to avoid path issues with react-scripts.
 
 ### Website Sections
 

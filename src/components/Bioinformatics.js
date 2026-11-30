@@ -9,7 +9,7 @@ function Bioinformatics() {
         
         <div className="section-intro">
           <p>
-            I specialize in developing and applying computational methods for analysis of genomic data, with particular expertise in structural variant detection, copy number analysis, and long-read sequencing. My work has resulted in published methodologies in high-impact journals and tools used by research groups worldwide.
+            Computational approaches for structural variant detection, copy number analysis, and long-read sequencing interpretation. Previous industry experience at a biomedical imaging start-up company.
           </p>
         </div>
 
