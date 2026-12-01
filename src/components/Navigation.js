@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 function Navigation({ activeSection, onNavigate, logo }) {
+  const [menuOpen, setMenuOpen] = useState(false);
   const navItems = [
     { id: 'home', label: 'Home' },
     { id: 'experience', label: 'Experience' },
@@ -17,13 +18,25 @@ function Navigation({ activeSection, onNavigate, logo }) {
         <div className="nav-brand">
           {logo && <img src={logo} alt="Jonathan Perdomo" className="nav-avatar" />}
           <h1>Jonathan E. Perdomo, Ph.D.</h1>
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-expanded={menuOpen}
+            aria-controls="navigation-items"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? 'Close' : 'Menu'}
+          </button>
         </div>
-        <ul className="nav-items">
+        <ul id="navigation-items" className={`nav-items${menuOpen ? ' nav-items-open' : ''}`}>
           {navItems.map(item => (
             <li key={item.id}>
               <button
                 className={`nav-link ${activeSection === item.id ? 'active' : ''}`}
-                onClick={() => onNavigate(item.id)}
+                onClick={() => {
+                  setMenuOpen(false);
+                  onNavigate(item.id);
+                }}
               >
                 {item.label}
               </button>
