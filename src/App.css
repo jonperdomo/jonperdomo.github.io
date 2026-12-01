@@ -713,6 +713,11 @@ section h4 {
   color: #333;
 }
 
+.pub-doi {
+  margin: 0.4rem 0;
+  font-size: 0.9rem;
+}
+
 .impact-badge {
   display: inline-block;
   background-color: #e8e8e8;

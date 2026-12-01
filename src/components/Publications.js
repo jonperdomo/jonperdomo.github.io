@@ -56,6 +56,11 @@ function Publications() {
               
               <p className="pub-authors">{publication.authors}</p>
               <p className="pub-journal"><em>{publication.journal}</em></p>
+              <p className="pub-doi">
+                <a href={`https://doi.org/${publication.doi}`} target="_blank" rel="noopener noreferrer">
+                  DOI: {publication.doi}
+                </a>
+              </p>
               <p className="pub-impact">
                 <strong className="impact-badge">{publication.impact}</strong>
               </p>
