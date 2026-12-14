@@ -92,6 +92,21 @@ test('mutes effects, limits repeated crashes, and starts and stops the jetpack',
   expect(context.close).toHaveBeenCalledTimes(1);
 });
 
+test('swish fades in and out rather than starting with a sharp crack', () => {
+  const context = audioContext();
+  window.AudioContext = jest.fn(() => context);
+  const audio = createGameAudio();
+  audio.unlock();
+  audio.play('swish');
+  const source = context.createBufferSource.mock.results[0].value;
+  const gain = context.createGain.mock.results[1].value;
+  expect(gain.gain.setValueAtTime).toHaveBeenCalledWith(0.001, 0);
+  expect(gain.gain.exponentialRampToValueAtTime).toHaveBeenNthCalledWith(1, 0.08, 0.07);
+  expect(gain.gain.exponentialRampToValueAtTime).toHaveBeenNthCalledWith(2, 0.001, 0.4);
+  expect(source.stop).toHaveBeenCalledWith(0.4);
+  audio.dispose();
+});
+
 test('plays a low rumbling grind only while active and stops it on disposal', () => {
   const context = audioContext();
   window.AudioContext = jest.fn(() => context);

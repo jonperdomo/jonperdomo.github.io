@@ -116,7 +116,7 @@ export function createGameAudio(initiallyEnabled = true) {
     if (grind) grind.gain.gain.setTargetAtTime(grindState ? 0.045 : 0, context.currentTime, 0.05);
   };
 
-  const noise = (frequency, endFrequency, duration, volume) => {
+  const noise = (frequency, endFrequency, duration, volume, attack = 0) => {
     const source = context.createBufferSource();
     const filter = context.createBiquadFilter();
     const gain = context.createGain();
@@ -125,7 +125,8 @@ export function createGameAudio(initiallyEnabled = true) {
     filter.type = 'bandpass';
     filter.frequency.setValueAtTime(frequency, now);
     filter.frequency.exponentialRampToValueAtTime(endFrequency, now + duration);
-    gain.gain.setValueAtTime(volume, now);
+    gain.gain.setValueAtTime(attack ? 0.001 : volume, now);
+    if (attack) gain.gain.exponentialRampToValueAtTime(volume, now + attack);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
     source.connect(filter);
     filter.connect(gain);
@@ -161,7 +162,7 @@ export function createGameAudio(initiallyEnabled = true) {
       tone(240, 95, 0.13, 0.13);
       noise(1100, 500, 0.11, 0.045);
     } else if (event === 'swish') {
-      noise(2200, 1100, 0.3, 0.11);
+      noise(1700, 900, 0.4, 0.08, 0.07);
     } else if (event === 'collision' && context.currentTime - lastCollision >= 0.3) {
       const volume = Math.min(details.strength / 10, 1) * Math.max(0, 1 - details.distance / 50);
       if (volume < 0.025) return;
