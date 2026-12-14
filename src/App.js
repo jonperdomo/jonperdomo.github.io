@@ -9,9 +9,16 @@ import GrantWriting from './components/GrantWriting';
 import Teaching from './components/Teaching';
 import Publications from './components/Publications';
 import Contact from './components/Contact';
+import ArcadeGames from './components/ArcadeGames';
 
 function App() {
   const [activeSection, setActiveSection] = useState('home');
+  const [gamesMenuVersion, setGamesMenuVersion] = useState(0);
+
+  const navigate = section => {
+    if (section === 'campus') setGamesMenuVersion(version => version + 1);
+    setActiveSection(section);
+  };
 
   const renderSection = () => {
     switch (activeSection) {
@@ -29,6 +36,8 @@ function App() {
         return <Publications />;
       case 'contact':
         return <Contact />;
+      case 'campus':
+        return <ArcadeGames menuResetVersion={gamesMenuVersion} />;
       default:
         return <Hero onNavigate={setActiveSection} />;
     }
@@ -36,7 +45,7 @@ function App() {
 
   return (
     <div className="App">
-      <Navigation activeSection={activeSection} onNavigate={setActiveSection} logo={logo} />
+      <Navigation activeSection={activeSection} onNavigate={navigate} logo={logo} />
       <main className="App-main">
         {renderSection()}
       </main>

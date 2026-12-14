@@ -1,0 +1,173 @@
+.ArcadeGames .campus-court-hud {
+  min-width: 180px;
+}
+
+.ArcadeGames .arcade-shoot-hud {
+  bottom: 1rem;
+  top: auto;
+}
+
+.ArcadeGames .campus-touch {
+  justify-content: center;
+}
+
+.ArcadeGames .campus-touch button,
+.ArcadeGames .campus-court-hud button {
+  min-height: 48px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ArcadeGames .arcade-view-toggle {
+  background: #f3d288;
+  border: 0;
+  border-radius: 5px;
+  color: #263d36;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.6rem 0.8rem;
+}
+
+.ArcadeGames .arcade-view-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.ArcadeGames .arcade-time-toggle {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.ArcadeGames .arcade-time-toggle button {
+  background: #e3e9e4;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  color: #263d36;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.5rem 0.7rem;
+}
+
+.ArcadeGames .arcade-time-toggle button[aria-pressed="true"] {
+  background: #f3d288;
+  border-color: #9c782c;
+}
+
+.ArcadeGames .arcade-time-toggle button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.ArcadeGames .arcade-vehicle {
+  align-self: center;
+  color: #c6d4ca;
+  font-size: 0.8rem;
+}
+
+.ArcadeGames .arcade-speedometer {
+  background: rgba(25, 38, 35, 0.84);
+  border-radius: 50%;
+  bottom: 0.75rem;
+  color: #fff;
+  height: 100px;
+  left: 0.75rem;
+  pointer-events: none;
+  position: absolute;
+  width: 110px;
+}
+
+.ArcadeGames .arcade-speedometer svg {
+  height: 88px;
+  width: 110px;
+}
+
+.ArcadeGames .arcade-speedometer path {
+  fill: none;
+  stroke: #e8dfc7;
+  stroke-linecap: round;
+  stroke-width: 5;
+}
+
+.ArcadeGames .arcade-speedometer line {
+  stroke: #edbf4f;
+  stroke-linecap: round;
+  stroke-width: 3;
+}
+
+.ArcadeGames .arcade-speedometer circle {
+  fill: #edbf4f;
+}
+
+.ArcadeGames .arcade-speedometer span {
+  bottom: 13px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  left: 0;
+  position: absolute;
+  text-align: center;
+  width: 100%;
+}
+
+.ArcadeGames .arcade-speedometer small {
+  font-size: 0.55rem;
+}
+
+.ArcadeGames .arcade-shot-meter {
+  background: rgba(35, 54, 46, 0.85);
+  border-radius: 4px;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  font-size: 0.7rem;
+  gap: 0.25rem;
+  padding: 0.2rem 0.35rem;
+  pointer-events: none;
+  position: absolute;
+  transform: translateY(-50%);
+}
+
+.ArcadeGames .arcade-shot-meter svg {
+  height: 22px;
+  width: 38px;
+}
+
+.ArcadeGames .arcade-shot-meter path {
+  fill: none;
+  stroke: #72867a;
+  stroke-linecap: round;
+  stroke-width: 10;
+}
+
+.ArcadeGames .arcade-shot-meter .arcade-shot-meter-fill {
+  stroke: #f3d288;
+}
+
+.ArcadeGames .arcade-shot-meter span {
+  margin: 0;
+}
+.ArcadeGames .arcade-game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+@media (pointer: coarse) {
+  .ArcadeGames .campus-viewport {
+    height: min(52vw, 46vh, 500px);
+    min-height: 220px;
+  }
+
+  .ArcadeGames .arcade-game-actions button,
+  .ArcadeGames .arcade-view-toggle,
+  .ArcadeGames .arcade-time-toggle button {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+}
+

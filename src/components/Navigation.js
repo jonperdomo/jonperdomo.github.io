@@ -9,6 +9,7 @@ function Navigation({ activeSection, onNavigate, logo }) {
     { id: 'grantwriting', label: 'Grant Writing' },
     { id: 'teaching', label: 'Teaching' },
     { id: 'publications', label: 'Publications' },
+    { id: 'campus', label: 'Games' },
     { id: 'contact', label: 'Contact' }
   ];
 
