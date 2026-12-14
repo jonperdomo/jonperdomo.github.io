@@ -41,6 +41,7 @@ test.each([
   const selectGame = text => Array.from(container.querySelectorAll('.campus-selector button'))
     .find(item => item.querySelector('strong').textContent === text);
   act(() => root.render(<ArcadeGames />));
+  expect(container.textContent).toContain('Web-based games I developed with JavaScript and Three.js.');
   act(() => selectGame(initial).click());
   const firstCanvas = container.querySelector('canvas');
   expect(startCampusGame.mock.calls[0][1]).toBe(firstCanvas);

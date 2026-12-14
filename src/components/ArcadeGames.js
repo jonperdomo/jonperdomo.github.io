@@ -182,6 +182,7 @@ function ArcadeGames({ menuResetVersion }) {
       onKeyDownCapture={() => { if (audioRef.current) audioRef.current.unlock(); }}>
       <div className="campus-container">
         <h2>Games</h2>
+        <p className="campus-intro">Web-based games I developed with JavaScript and Three.js.</p>
         {!gameType ?
           <div className="campus-selector">
             <button type="button" onClick={() => setGameType('shootaround')}>

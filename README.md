@@ -30,5 +30,5 @@
 - Grant Writing - Funding experience
 - Teaching - Courses and mentoring
 - Publications - Research papers
-- Games - Shoot Around and Racing, with keyboard and touch controls.
+- Games - Web-based games I developed with JavaScript and Three.js: Shoot Around and Racing.
 - Contact - Professional contact info
