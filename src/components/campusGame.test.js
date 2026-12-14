@@ -1415,6 +1415,7 @@ test('racing reuses campus landmarks and renders traffic and the previous car', 
   const initialBoats = sailboats.map(boat => boat.position.clone());
   const pedestrians = track.children.filter(child => child.name === 'race-pedestrian');
   const walkers = pedestrians.filter(child => child.userData.motion === 'entrance');
+  expect(walkers.some(walker => walker.userData.landmark === 'Morehead Planetarium')).toBe(false);
   const strollers = pedestrians.filter(child => child.userData.motion === 'stroll');
   const seated = pedestrians.filter(child => child.userData.motion === 'seated');
   expect(walkers.length).toBeGreaterThanOrEqual(4);
@@ -1433,6 +1434,61 @@ test('racing reuses campus landmarks and renders traffic and the previous car', 
   const landmarks = scene.children.filter(child => child.name === 'race-landmark');
   expect(landmarks).toHaveLength(raceCampus.buildings.length);
   expect(landmarks.every(child => child.visible)).toBe(true);
+  expect(landmarks.some(landmark => landmark.userData.landmark === 'Duke University Chapel')).toBe(false);
+  const bellTower = landmarks.find(landmark => landmark.userData.landmark === 'Morehead-Patterson Bell Tower');
+  expect(bellTower.getObjectByName('bell-tower')).toBeDefined();
+  const clocks = bellTower.getObjectsByProperty('name', 'bell-tower-clock');
+  expect(clocks).toHaveLength(4);
+  clocks.forEach(clock => {
+    expect(clock.children.filter(child => child.isGroup)).toHaveLength(2);
+    expect(clock.position.y).toBeGreaterThan(15);
+  });
+  const museum = raceCampus.buildings.find(building => building.name === 'Carnegie Museum of Natural History');
+  const dippy = raceCampus.buildings.find(building => building.name === 'Dippy the Dinosaur');
+  expect(dippy.x).toBeLessThan(museum.x);
+  expect(museum.x - dippy.x).toBeLessThan(museum.w);
+  expect(dippy.z - museum.z).toBeGreaterThan(museum.d / 2 + dippy.d / 2);
+  expect(dippy.z - museum.z).toBeLessThan(12);
+  const museumObject = landmarks.find(landmark => landmark.userData.landmark === museum.name);
+  const dippyObject = landmarks.find(landmark => landmark.userData.landmark === dippy.name);
+  expect(new Box3().setFromObject(museumObject).intersectsBox(new Box3().setFromObject(dippyObject))).toBe(false);
+  expect(museumObject.getObjectByName('library-pediment')).toBeDefined();
+  const planetarium = landmarks.find(landmark => landmark.userData.landmark === 'Morehead Planetarium');
+  const planetariumBuilding = raceCampus.buildings.find(building => building.name === 'Morehead Planetarium');
+  let closestRoad = null;
+  for (let i = 0; i < 720; i++) {
+    const point = trackPoint(i * Math.PI * 2 / 720);
+    const distance = Math.hypot(point.x - planetariumBuilding.x, point.z - planetariumBuilding.z);
+    if (!closestRoad || distance < closestRoad.distance) closestRoad = { ...point, distance };
+  }
+  planetarium.updateMatrixWorld(true);
+  const frontage = new Vector3(0, 0, 1).transformDirection(planetarium.matrixWorld);
+  const towardRoad = new Vector3(closestRoad.x - planetariumBuilding.x, 0,
+    closestRoad.z - planetariumBuilding.z).normalize();
+  expect(frontage.dot(towardRoad)).toBeGreaterThan(0.9);
+  const stadiums = landmarks.filter(landmark => landmark.getObjectByName('stadium-sign'));
+  expect(stadiums.length).toBeGreaterThan(0);
+  stadiums.forEach(landmark => {
+    const sign = new Box3().setFromObject(landmark.getObjectByName('stadium-sign'));
+    const door = landmark.getObjectByName('race-building-door') || landmark.getObjectByName('building-front-door');
+    expect(sign.intersectsBox(new Box3().setFromObject(door))).toBe(false);
+    landmark.getObjectsByProperty('name', 'building-front-window').forEach(window =>
+      expect(sign.intersectsBox(new Box3().setFromObject(window))).toBe(false));
+  });
+  const cathedral = landmarks.find(landmark => landmark.getObjectByName('cathedral-facade-pillar'));
+  expect(cathedral).toBeDefined();
+  cathedral.getObjectsByProperty('name', 'cathedral-facade-pillar').forEach(pillar => {
+    const bounds = new Box3().setFromObject(pillar);
+    cathedral.getObjectsByProperty('name', 'building-front-window').forEach(window =>
+      expect(bounds.intersectsBox(new Box3().setFromObject(window))).toBe(false));
+  });
+  const coffeeShops = scene.children.filter(child => child.name === 'coffee-shop');
+  expect(coffeeShops.length).toBeGreaterThan(0);
+  coffeeShops.forEach(shop => {
+    const awning = new Box3().setFromObject(shop.getObjectByName('coffee-awning'));
+    shop.getObjectsByProperty('name', 'scenery-front-window').forEach(window =>
+      expect(awning.intersectsBox(new Box3().setFromObject(window))).toBe(false));
+  });
   landmarks.forEach(landmark => {
     const door = landmark.getObjectByName('building-front-door');
     if (!door) return;
@@ -1469,7 +1525,9 @@ test('racing reuses campus landmarks and renders traffic and the previous car', 
       const ray = new Raycaster(new Vector3(building.x, y, building.z + building.d / 2 + 1), new Vector3(0, 0, -1), 0, 2);
       expect(ray.intersectObjects(wallParts)).toHaveLength(0);
     });
-    return { walker, door, doorZ: building.z + building.d / 2, previous: walker.position.z, opened: false, closed: false, entered: false, exited: false };
+    return { walker, door, x: building.x, doorZ: building.z + building.d / 2, previous: walker.position.z,
+      previousX: walker.position.x, opened: false, closed: false, entered: false, exited: false,
+      walkedAside: false, pausedOutside: false, pausedInside: false };
   });
   const park = landmarks.find(landmark => landmark.userData.landmark === 'Mary Schenley Memorial Fountain');
   expect(park.getObjectByName('park-lawn')).toBeDefined();
@@ -1492,6 +1550,16 @@ test('racing reuses campus landmarks and renders traffic and the previous car', 
   const otherDropStarts = otherDrops.map(drop => drop.position.clone());
   const raceTrees = track.children.filter(child => child.name === 'race-tree');
   expect(raceTrees.length).toBeGreaterThan(10);
+  const museumTrees = raceTrees.filter(tree => tree.userData.museumFront);
+  expect(museumTrees).toHaveLength(3);
+  museumTrees.forEach(tree => {
+    const bounds = new Box3().setFromObject(tree);
+    expect(tree.position.z).toBeGreaterThan(museum.z + museum.d / 2);
+    expect(bounds.max.y).toBeLessThan(museum.h);
+    expect(bounds.intersectsBox(new Box3().setFromObject(museumObject))).toBe(false);
+    expect(bounds.intersectsBox(new Box3().setFromObject(dippyObject))).toBe(false);
+  });
+  expect(new Set(museumTrees.map(tree => tree.position.z)).size).toBe(1);
   const trees = [...raceTrees, ...park.getObjectsByProperty('name', 'park-tree')];
   const buildingsWithDoors = [...raceCampus.buildings, ...campusScenery(raceCampus).buildings]
     .filter(building => !['dragon', 'dinosaur', 'garden', 'well', 'button', 'park'].includes(building.kind));
@@ -1559,8 +1627,8 @@ test('racing reuses campus landmarks and renders traffic and the previous car', 
   expect(pediments.length).toBeGreaterThan(0);
   pediments.forEach(pediment => {
     const size = new Box3().setFromObject(pediment).getSize(new Vector3());
-    expect(size.x).toBeLessThanOrEqual(8.01);
-    expect(size.z).toBeLessThan(1.4);
+    expect(Math.max(size.x, size.z)).toBeLessThanOrEqual(8.01);
+    expect(Math.min(size.x, size.z)).toBeLessThan(1.4);
     expect(size.y).toBeLessThan(1.3);
   });
   const buildings = scene.children.filter(child => child.visible &&
@@ -1659,7 +1727,7 @@ test('racing reuses campus landmarks and renders traffic and the previous car', 
   expect(brakeLights.every(light => light.material.emissive.getHex() === 0)).toBe(true);
   const hiddenWalkers = new Set();
   let sawInclinedTraffic = false;
-  for (let time = 1350; time <= 16350; time += 50) {
+  for (let time = 1350; time <= 40350; time += 50) {
     nextFrame(time);
     sailboats.forEach((boat, index) => {
       expect(Math.hypot(boat.position.x - lake.position.x, boat.position.z - lake.position.z) + 1.2)
@@ -1674,8 +1742,14 @@ test('racing reuses campus landmarks and renders traffic and the previous car', 
       if (door.rotation.y === 0) entrance.closed = true;
       if (previous > doorZ && walker.position.z <= doorZ) entrance.entered = true;
       if (previous < doorZ && walker.position.z >= doorZ) entrance.exited = true;
+      if (Math.abs(walker.position.x - entrance.x) > 0.5) entrance.walkedAside = true;
+      if (walker.position.z === previous && walker.position.x === entrance.previousX) {
+        if (walker.visible && walker.position.z > doorZ + 3) entrance.pausedOutside = true;
+        if (!walker.visible) entrance.pausedInside = true;
+      }
       if (Math.abs(walker.position.z - doorZ) < 0.5) expect(door.rotation.y).toBeGreaterThan(1.4);
       entrance.previous = walker.position.z;
+      entrance.previousX = walker.position.x;
     });
     walkers.filter(walker => !walker.visible).forEach(walker => hiddenWalkers.add(walker));
     [...walkers, ...strollers].filter(walker => walker.visible).forEach(walker => {
@@ -1689,6 +1763,7 @@ test('racing reuses campus landmarks and renders traffic and the previous car', 
   expect(hiddenWalkers.size).toBe(walkers.length);
   entrances.forEach(entrance => {
     expect(entrance.opened && entrance.closed && entrance.entered && entrance.exited).toBe(true);
+    expect(entrance.walkedAside && entrance.pausedOutside && entrance.pausedInside).toBe(true);
   });
   expect(walkers.some((walker, index) => Math.abs(walker.position.z - initialWalkerZ[index]) > 1)).toBe(true);
   game.dispose();

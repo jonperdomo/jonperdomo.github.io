@@ -95,10 +95,17 @@ export const campuses = Object.fromEntries(Object.entries(campusLayouts).map(([i
   })) }
 ]));
 
-const raceLandmarks = Object.values(campuses).flatMap(campus => campus.buildings).map(building =>
-  building.name === 'Daskalakis Athletic Center' ?
-    { ...building, name: 'Mary Schenley Memorial Fountain', kind: 'park', courtTheme: undefined, hint: 'Fountain plaza' } : building
-);
+const raceLandmarks = Object.values(campuses).flatMap(campus => campus.buildings).map(building => {
+  if (building.name === 'Daskalakis Athletic Center') {
+    return { ...building, name: 'Mary Schenley Memorial Fountain', kind: 'park', courtTheme: undefined, hint: 'Fountain plaza' };
+  }
+  if (building.name === 'Duke University Chapel') {
+    return { ...building, name: 'Morehead-Patterson Bell Tower', kind: 'bell-tower',
+      color: 0x9d6653, interior: undefined, hint: 'UNC Chapel Hill' };
+  }
+  if (building.name === 'Morehead Planetarium') return { ...building, raceYaw: -Math.PI / 2 };
+  return building;
+});
 const raceLake = { x: -55, z: 0, radius: 14 };
 const raceFootprint = building => ({
   minX: building.x - building.w / 2 - 6, maxX: building.x + building.w / 2 + 6,
@@ -131,6 +138,26 @@ const raceBuildings = raceLandmarks.reduce((placed, building, index) => {
   }
   throw new Error(`Unable to place racing landmark: ${building.name}`);
 }, []);
+const raceDippy = raceBuildings.find(building => building.name === 'Dippy the Dinosaur');
+const raceMuseum = raceBuildings.find(building => building.name === 'Carnegie Museum of Natural History');
+const museumNearDippy = { ...raceMuseum, x: raceDippy.x - raceMuseum.w / 2, z: raceDippy.z - 10 };
+const museumBounds = raceFootprint(museumNearDippy);
+if (overlapsLake(museumBounds) || overlapsRaceTrack(museumBounds) || raceBuildings.some(building => {
+  if (building === raceDippy || building === raceMuseum) return false;
+  const bounds = raceFootprint(building);
+  return museumBounds.minX < bounds.maxX && museumBounds.maxX > bounds.minX &&
+    museumBounds.minZ < bounds.maxZ && museumBounds.maxZ > bounds.minZ;
+})) throw new Error('Unable to place the natural history museum near Dippy');
+Object.assign(raceMuseum, { x: museumNearDippy.x, z: museumNearDippy.z });
+const dippyInFront = { ...raceDippy, x: raceMuseum.x - raceMuseum.w / 2 };
+const dippyBounds = { minX: dippyInFront.x - dippyInFront.w / 2, maxX: dippyInFront.x + dippyInFront.w / 2,
+  minZ: dippyInFront.z - dippyInFront.d / 2, maxZ: dippyInFront.z + dippyInFront.d / 2 };
+if (overlapsLake(dippyBounds) || overlapsRaceTrack(dippyBounds) || raceBuildings.some(building => {
+  if (building === raceDippy || building === raceMuseum) return false;
+  return dippyBounds.minX < building.x + building.w / 2 + 1 && dippyBounds.maxX > building.x - building.w / 2 - 1 &&
+    dippyBounds.minZ < building.z + building.d / 2 + 1 && dippyBounds.maxZ > building.z - building.d / 2 - 1;
+})) throw new Error('Unable to place Dippy in front of the natural history museum');
+raceDippy.x = dippyInFront.x;
 export const raceCampus = {
   ...campuses.drexel,
   name: 'Campus Circuit',
@@ -831,6 +858,64 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
       arena.scale.z = 8 / 13;
       cylinder(scene, 4.5, 6, 1.5, 0x6389a4, b.x, 6.25, b.z, 24).scale.z = 8 / 12;
       box(scene, 4, 2.5, 0.3, 0x415e75, b.x, 1.25, b.z + 4.05);
+    } else if (b.kind === 'bell-tower') {
+      const tower = new THREE.Group();
+      tower.name = 'bell-tower';
+      tower.position.set(b.x, 0, b.z);
+      scene.add(tower);
+      const brick = b.color;
+      const stone = 0xd8cbbb;
+      box(tower, 9.2, 0.25, 9.2, 0xaaa49a, 0, 0.125, 0);
+      box(tower, 8.8, 4.4, 8.8, brick, 0, 2.45, 0).material.map = masonry;
+      box(tower, 9, 0.35, 9, stone, 0, 4.75, 0);
+      box(tower, 4.3, 18, 4.3, brick, 0, 13.9, 0).material.map = masonry;
+      box(tower, 4.8, 0.3, 4.8, stone, 0, 23.05, 0);
+      box(tower, 4.4, 3.2, 4.4, 0x4c4946, 0, 24.8, 0);
+      box(tower, 4.8, 0.35, 4.8, stone, 0, 26.55, 0);
+      [-1.9, 1.9].forEach(x => [-1.9, 1.9].forEach(z =>
+        box(tower, 0.45, 3.2, 0.45, stone, x, 24.8, z)
+      ));
+      cylinder(tower, 1.6, 1.8, 0.4, brick, 0, 26.95, 0, 20);
+      for (let i = 0; i < 8; i++) {
+        const angle = i * Math.PI / 4;
+        cylinder(tower, 0.15, 0.15, 2.3, stone, Math.sin(angle) * 1.4, 28.3, Math.cos(angle) * 1.4, 8);
+      }
+      cylinder(tower, 1.8, 1.8, 0.3, stone, 0, 29.6, 0, 20);
+      cone(tower, 1.85, 3.2, 0x515d5e, 0, 31.3, 0);
+      for (let side = 0; side < 4; side++) {
+        const facade = new THREE.Group();
+        facade.rotation.y = side * Math.PI / 2;
+        tower.add(facade);
+        [-2.7, 0, 2.7].forEach(x => {
+          box(facade, 1.35, 2.4, 0.08, 0x343936, x, 1.8, 4.43);
+          const arch = new THREE.Mesh(new THREE.CircleGeometry(0.675, 20, 0, Math.PI), material(0x343936));
+          arch.position.set(x, 3, 4.47);
+          facade.add(arch);
+          [-0.8, 0.8].forEach(offset =>
+            box(facade, 0.2, 3.1, 0.2, stone, x + offset, 1.8, 4.48)
+          );
+        });
+        const clock = new THREE.Group();
+        clock.name = 'bell-tower-clock';
+        clock.position.set(0, 19.5, 2.19);
+        facade.add(clock);
+        const rim = new THREE.Mesh(new THREE.CircleGeometry(1.25, 32), material(0x353d3c));
+        const face = new THREE.Mesh(new THREE.CircleGeometry(1.13, 32), material(0xf4f1e7));
+        face.position.z = 0.02;
+        clock.add(rim, face);
+        for (let tick = 0; tick < 12; tick++) {
+          const angle = tick * Math.PI / 6;
+          const mark = box(clock, 0.06, 0.16, 0.03, 0x303a39,
+            Math.sin(angle) * 0.96, Math.cos(angle) * 0.96, 0.05);
+          mark.rotation.z = -angle;
+        }
+        [-Math.PI / 3, Math.PI / 3].forEach((angle, index) => {
+          const hand = new THREE.Group();
+          hand.rotation.z = angle;
+          clock.add(hand);
+          box(hand, 0.09, index ? 0.65 : 0.85, 0.04, 0x303a39, 0, index ? 0.325 : 0.425, 0.08);
+        });
+      }
     } else if (b.kind === 'chapel') {
       const nave = box(scene, b.w, 6, b.d, b.color, b.x, 3, b.z);
       nave.material.map = masonry;
@@ -957,8 +1042,8 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
       if (b.kind === 'cathedral') {
         box(scene, b.w * 0.75, 4, b.d * 0.8, b.color, b.x, b.h + 2, b.z);
         box(scene, b.w * 0.5, 3, b.d * 0.55, b.color, b.x, b.h + 5.5, b.z).name = 'cathedral-crown';
-        [-3, -1.5, 1.5, 3].forEach(x => [-1, 1].forEach(side =>
-          box(scene, 0.32, b.h - 1, 0.2, 0xd0c8b7, b.x + x, b.h / 2, b.z + side * (b.d / 2 + 0.15))
+        [-3.5, -2.6, 2.6, 3.5].forEach(x => [-1, 1].forEach(side =>
+          box(scene, 0.32, b.h - 1, 0.2, 0xd0c8b7, b.x + x, b.h / 2, b.z + side * (b.d / 2 + 0.15)).name = 'cathedral-facade-pillar'
         ));
         [-1.7, 1.7].forEach(x => [-1.2, 1.2].forEach(z =>
           box(scene, 0.45, 1.2, 0.45, b.color, b.x + x, b.h + 7.4, b.z + z)
@@ -971,7 +1056,7 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
       }
       if (b.kind === 'stadium') {
         box(scene, b.w + 0.4, 0.5, b.d + 0.4, 0x465b68, b.x, b.h + 0.4, b.z);
-        box(scene, 5, 0.5, 0.15, 0x234d83, b.x, 4.2, b.z + b.d / 2 + 0.15);
+        box(scene, 5, 0.5, 0.15, 0x234d83, b.x, 3.55, b.z + b.d / 2 + 0.15).name = 'stadium-sign';
       }
     }
     const point = landmarkApproach(b);
@@ -990,6 +1075,14 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
       scene.children.slice(firstChild).forEach(child => {
         if (child !== marker && child.name !== 'campus-path' && child.name !== 'basketball-marker') landmark.add(child);
       });
+      if (b.raceYaw) {
+        landmark.position.set(b.x, 0, b.z);
+        landmark.children.forEach(child => {
+          child.position.x -= b.x;
+          child.position.z -= b.z;
+        });
+        landmark.rotation.y = b.raceYaw;
+      }
       scene.add(landmark);
     }
   });
@@ -1006,8 +1099,12 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
       box(building, 0.35, b.h, 0.18, 0xd1c4b1, side * (b.w / 2 - 0.3), b.h / 2, b.d / 2 + 0.08);
       [-2.5, 2.5].forEach(x => {
         for (let y = 2; y < b.h; y += 3.2) {
-          box(building, 1.15, 1.45, 0.06, 0xd2c7b5, x, y, side * (b.d / 2 + 0.03)).castShadow = false;
-          box(building, 0.88, 1.16, 0.08, 0x68828c, x, y, side * (b.d / 2 + 0.07)).castShadow = false;
+          const frame = box(building, 1.15, 1.45, 0.06, 0xd2c7b5, x, y, side * (b.d / 2 + 0.03));
+          const glass = box(building, 0.88, 1.16, 0.08, 0x68828c, x, y, side * (b.d / 2 + 0.07));
+          [frame, glass].forEach(part => {
+            part.castShadow = false;
+            if (side === 1) part.name = 'scenery-front-window';
+          });
         }
       });
       [-1.6, 1.6].forEach(z => {
@@ -1020,7 +1117,7 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
     box(building, 2.3, 0.18, 0.8, 0xb9ae9d, 0, 0.09, b.d / 2 + 0.4);
     if (b.interior === 'coffee') {
       building.name = 'coffee-shop';
-      box(building, 4.8, 0.25, 1, index % 2 ? 0x426b5a : 0x855446, 0, 2.7, b.d / 2 + 0.45);
+      box(building, 3.6, 0.25, 1, index % 2 ? 0x426b5a : 0x855446, 0, 2.7, b.d / 2 + 0.45).name = 'coffee-awning';
       textSign(building, 'COFFEE', 3.6, 0.65, '#36594c', 0, 3.25, b.d / 2 + 0.12);
       const marker = new THREE.Mesh(new THREE.OctahedronGeometry(0.5), new THREE.MeshBasicMaterial({ color: 0x80c79e }));
       const point = landmarkApproach(b);
@@ -2361,6 +2458,34 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
       const t = THREE.MathUtils.clamp(((point.x - view.x) * dx + (point.z - view.z) * dz) / (dx * dx + dz * dz), 0, 1);
       return Math.hypot(point.x - view.x - t * dx, point.z - view.z - t * dz) < 5.9;
     }));
+    const addRaceTree = (point, museumFront = false) => {
+      const tree = new THREE.Group();
+      tree.name = 'race-tree';
+      tree.userData.museumFront = museumFront;
+      tree.position.set(point.x, 0, point.z);
+      if (museumFront) {
+        cylinder(tree, 0.17, 0.22, 1.8, 0x80614c, 0, 0.9, 0, 8);
+        sphere(tree, 0x527d51, 0, 2.7, 0, 1.2, 1.3, 1.2);
+      } else {
+        cylinder(tree, 0.35, 0.45, 3, 0x80614c, 0, 1.5, 0, 8);
+        sphere(tree, 0x527d51, 0, 4.8, 0, 2.6, 2.5, 2.6);
+      }
+      root.add(tree);
+      const diameter = museumFront ? 2.4 : 5.2;
+      raceTrees.push({ x: point.x, z: point.z, w: diameter, d: diameter });
+    };
+    const museum = campus.buildings.find(building => building.name === 'Carnegie Museum of Natural History');
+    [-11.5, 4, 9].forEach(offset => {
+      const point = { x: museum.x + offset, z: museum.z + museum.d / 2 + 5.4 };
+      const bounds = { minX: point.x - 1.2, maxX: point.x + 1.2, minZ: point.z - 1.2, maxZ: point.z + 1.2 };
+      const blocked = [...campus.buildings, ...scenery.buildings].some(building =>
+        bounds.maxX >= building.x - building.w / 2 && bounds.minX <= building.x + building.w / 2 &&
+        bounds.maxZ >= building.z - building.d / 2 && bounds.minZ <= building.z + building.d / 2);
+      if (blocked || overlapsRaceTrack(bounds) || overlapsLake(bounds) || obstructsFountain(point)) {
+        throw new Error('Unable to place a tree in front of the natural history museum');
+      }
+      addRaceTree(point, true);
+    });
     for (let i = 0; i < 32; i++) {
       let point = null;
       for (const offset of [0, 0.03, -0.03, 0.06, -0.06, 0.09, -0.09, 0.12, -0.12]) {
@@ -2383,13 +2508,7 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
         if (!blocked && !nearFountain && !nearTree) { point = candidate; break; }
       }
       if (!point) continue;
-      const tree = new THREE.Group();
-      tree.name = 'race-tree';
-      tree.position.set(point.x, 0, point.z);
-      cylinder(tree, 0.35, 0.45, 3, 0x80614c, 0, 1.5, 0, 8);
-      sphere(tree, 0x527d51, 0, 4.8, 0, 2.6, 2.5, 2.6);
-      root.add(tree);
-      raceTrees.push({ x: point.x, z: point.z, w: 5.2, d: 5.2 });
+      addRaceTree(point);
     }
     const traffic = state.traffic.map(traffic => {
       const car = createTrafficVehicle(traffic);
@@ -2475,7 +2594,7 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
       });
     };
     const entrances = campus.buildings.filter(building => {
-      if (['dragon', 'dinosaur', 'garden', 'well', 'button', 'park', 'chapel'].includes(building.kind)) return false;
+      if (building.raceYaw || ['dragon', 'dinosaur', 'garden', 'well', 'button', 'park', 'chapel', 'bell-tower'].includes(building.kind)) return false;
       const doorZ = building.z + building.d / 2;
       return clearPedestrianArea({ minX: building.x - 2, maxX: building.x + 2,
         minZ: doorZ - 2, maxZ: doorZ + 9 }, building);
@@ -2565,7 +2684,20 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
       const actor = makePedestrian(index, index === 1 ? 'dragon' : index === 4 ? 'robot' : null, index % 3 === 0);
       actor.group.userData.motion = 'entrance';
       actor.group.userData.landmark = building.name;
-      pedestrians.push({ ...actor, door, x: building.x, doorZ, phase: Math.random() * Math.PI * 2 });
+      const outside = { x: 0, z: 6.5 };
+      const nearby = { x: (index % 2 ? -1 : 1) * 0.8, z: 7.2 };
+      const inside = { x: 0, z: -2.3 };
+      const route = [
+        { from: outside, to: nearby, duration: 1.6 },
+        { from: nearby, to: nearby, duration: 2 + index % 3 },
+        { from: nearby, to: outside, duration: 1.6 },
+        { from: outside, to: inside, duration: 7.5 },
+        { from: inside, to: inside, duration: 5 + index % 4 },
+        { from: inside, to: outside, duration: 7.5 },
+        { from: outside, to: outside, duration: 3 + index % 2 }
+      ];
+      const cycle = route.reduce((total, segment) => total + segment.duration, 0);
+      pedestrians.push({ ...actor, door, x: building.x, doorZ, route, cycle, phase: Math.random() * Math.PI * 2 });
     });
     let seated = 0;
     for (const building of campus.buildings) {
@@ -2785,21 +2917,33 @@ export function startCampusGame(renderer, canvas, campus, keys, onUpdate = () =>
       race.pedestrians.forEach(actor => {
         const pace = elapsed * 0.5 + actor.phase;
         const forward = Math.cos(pace) > 0;
+        let walking = true;
         if (actor.group.userData.motion === 'entrance') {
-          const distance = 3 + 5.2 * Math.sin(pace);
+          let time = (elapsed + actor.phase / (Math.PI * 2) * actor.cycle) % actor.cycle;
+          let segment = actor.route[0];
+          for (const step of actor.route) {
+            segment = step;
+            if (time < step.duration) break;
+            time -= step.duration;
+          }
+          const progress = time / segment.duration;
+          const dx = segment.to.x - segment.from.x;
+          const dz = segment.to.z - segment.from.z;
+          const distance = segment.from.z + dz * progress;
+          walking = dx !== 0 || dz !== 0;
           actor.door.rotation.y = Math.PI / 2 * Math.min(
             THREE.MathUtils.clamp((2.5 - distance) / 1.2, 0, 1),
             THREE.MathUtils.clamp((distance + 2.2) / 0.7, 0, 1)
           );
           actor.group.visible = distance > -1.5;
-          actor.group.position.set(actor.x, 0, actor.doorZ + distance);
-          actor.group.rotation.y = forward ? Math.PI : 0;
+          actor.group.position.set(actor.x + segment.from.x + dx * progress, 0, actor.doorZ + distance);
+          if (walking) actor.group.rotation.y = followCameraYaw(actor.group.rotation.y, Math.atan2(-dx, -dz), dt, 8);
         } else {
           actor.group.position.set(actor.x + 3 * Math.sin(pace), 0, actor.z);
           actor.group.rotation.y = forward ? -Math.PI / 2 : Math.PI / 2;
         }
-        actor.legs.forEach((leg, index) => { leg.rotation.x = Math.sin(elapsed * 6 + actor.phase + index * Math.PI) * 0.4; });
-        actor.arms.forEach((arm, index) => { arm.rotation.x = -Math.sin(elapsed * 6 + actor.phase + index * Math.PI) * 0.3; });
+        actor.legs.forEach((leg, index) => { leg.rotation.x = walking ? Math.sin(elapsed * 6 + actor.phase + index * Math.PI) * 0.4 : 0; });
+        actor.arms.forEach((arm, index) => { arm.rotation.x = walking ? -Math.sin(elapsed * 6 + actor.phase + index * Math.PI) * 0.3 : 0; });
       });
       if (race.ghost) {
         const position = ghostPosition(race.previousRun.samples, state.elapsed);
